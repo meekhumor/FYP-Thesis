@@ -1,0 +1,65 @@
+% ============================================================================
+% Preamble: packages, page geometry, typography, headings, and TOC/list style
+% ============================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{longtable,array}
+\usepackage[a4paper,top=2.54cm,bottom=2.54cm,left=3.17cm,right=2.54cm]{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{url}
+\usepackage{newunicodechar}
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage{fancyhdr}
+
+% Unicode math/symbol mappings
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{•}{\textbullet}
+
+% Line spacing and paragraph layout
+\onehalfspacing
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Captions and tables
+\captionsetup{font=small,labelfont=bf,textfont=bf,labelsep=colon}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.15}
+
+% Line-breaking tolerance for technical strings / URLs
+\sloppy
+\emergencystretch=3em
+
+% Chapter and section headings
+% Numbered chapters: "Chapter 1: Introduction", centred
+\titleformat{\chapter}[block]{\centering\bfseries\fontsize{18}{22}\selectfont}{\chaptertitlename\ \thechapter:}{0.5em}{}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries\fontsize{18}{22}\selectfont}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\bfseries\fontsize{14}{17}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.6em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% Table of Contents, List of Figures, and List of Tables formatting
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchappresnum}{Chapter~}
+\setlength{\cftchapnumwidth}{6em}
+\renewcommand{\cftchapaftersnum}{:}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\bibname}{References}
+
+% Page numbering style
+\pagestyle{plain}
+
+% Load hyperref last to avoid conflicts with titlesec/tocloft
+\usepackage[hidelinks]{hyperref}

@@ -1,0 +1,56 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Frontmatter
+\pagenumbering{roman}
+\input{frontmatter/titlepage}
+\setcounter{page}{2}
+\input{frontmatter/certificate}
+\input{frontmatter/certificate_approval}
+\input{frontmatter/statement}
+\input{frontmatter/acknowledgements}
+\input{frontmatter/abstract}
+
+\clearpage
+\tableofcontents
+
+\cleardoublepage
+\input{frontmatter/abbreviations}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+% ------------------------------------------------------------------ Main body
+\cleardoublepage
+\pagenumbering{arabic}
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_literature_review}
+\input{chapters/ch3_methodology}
+\input{chapters/ch4_results}
+\input{chapters/ch5_conclusion}
+
+% ------------------------------------------------------------------ References
+\input{references/references}
+
+% ------------------------------------------------------------------ Appendices
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{Appendix~}}
+\input{appendices/app_a_pin_map}
+\input{appendices/app_b_esp32_firmware}
+\input{appendices/app_c_launch_nav}
+\input{appendices/app_d_task_manager}
+\input{appendices/app_e_repo_listings}
+\input{appendices/app_f_limit_switches}
+\input{appendices/app_g_dashboard_missions}
+
+\end{document}

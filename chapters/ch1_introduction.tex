@@ -1,0 +1,68 @@
+\chapter{Introduction}
+\section{Overview of the Chapter}
+This chapter introduces forked mobile robots and audio command interaction, outlines the ROS 2 and ESP32 architecture, and states the objectives, the problem statements and the research gaps.
+
+\section{Background on Autonomous Mobile Robots and Forked Mobile Robots}
+Material handling inside factories, warehouses and hospitals has traditionally relied on manually driven pallet trucks, forklifts and trolleys, or on Automated Guided Vehicles (AGVs) that follow fixed infrastructure such as magnetic tape, embedded wires or reflectors. AGVs are reliable but inflexible: changing a route means changing the floor. Autonomous Mobile Robots (AMRs) remove this dependency by sensing the environment, localising on a map and planning their own paths around obstacles.
+
+A forked mobile robot (FMR) is an AMR equipped with forks, which slide underneath a pallet, box or trolley and raise it slightly so that its weight is carried clear of the ground. Because the load is only lifted a few centimetres, the mechanism can be simple, compact and energy efficient compared with a full-height counterbalance forklift, and it suits short-distance, repetitive transport such as moving boxes between a pickup point and a storage location.
+
+The robot presented in this project is a medium-sized FMR built on a 4WD industrial-style chassis with a flat mounting platform. The forks are a purchased low-profile mechanism at the front, driven by a 12 V, 10 RPM geared DC motor with a designed lift of approximately 20-50 mm. The mechanical system is deliberately kept simple and reliable, because the main contribution of the project lies in the computing and software architecture.
+
+Figure 1.1 is a simplified sketch of the robot and its main parts, which are referred to throughout the report. Figure 1.2 shows the assembled robot.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=13.5cm,height=0.78\textheight,keepaspectratio]{figures/fig01.png}
+\caption{Sketch of the forked mobile robot and its main parts (not to scale)}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=7.5cm,height=0.78\textheight,keepaspectratio]{figures/fig02.jpg}
+\caption{Photograph of the assembled forked mobile robot}
+\end{figure}
+\section{Autonomous Material Transport: Why it matters}
+The intralogistics literature attributes several benefits to autonomous transport compared with manual handling and fixed-path AGVs~\cite{b1,b2,b3}: repetitive moves are executed in the same way each time, fewer people are exposed to repetitive load handling, and routes can be changed by editing a map instead of the floor~\cite{b3}. When loads and stations are identified by markers, each move can also be linked to a task record. In this project a task such as BOX-001 -> PICKUP-A -> STORAGE-B is created from a dashboard without changing the floor.
+
+Low hardware cost was a design goal, so that the platform can be reproduced for teaching and research.
+
+Typical applications are short, repetitive routes with light loads on flat floors shared with people: parts between a receiving bay and assembly stations in a small factory, roll cages between racks and dispatch in a warehouse, or supply trolleys in a hospital or laboratory. For a small site a certified commercial AMR fleet may be hard to justify, and commodity hardware and open-source software lower the entry barrier, and because routes are defined by a map and markers, a layout change means editing a map. The same reasoning explains the two planned operating modes: free navigation in a mapped area, and line following where the infrastructure already exists and low computing cost is preferred.
+
+\section{Audio Command Interaction for Forklift Robots}
+An operator working next to a forklift robot often has both hands busy, so a spoken command such as ''pick up box seven and take it to storage B'' is a natural way to start a task. Speech interaction with robots is an active research area: Tellex et al.~\cite{b4} survey how robots map spoken or written requests to actions in the physical world, and Marge et al.~\cite{b5} identify robustness, real-time operation, integration with other modalities and access to the robot's state as open problems for spoken interaction with robots.
+
+This project therefore adds an audio command interface to the forklift: the operator speaks a command, the system transcribes it, extracts the source and destination marker IDs from a registered station list and starts a pick-and-place task through the dashboard's mission functions. In the current repository implementation, speech capture runs in the browser via the Web Speech API and is parsed on the Jetson dashboard (with a manual dropdown fallback), while pre-trained offline speech recognition models such as Whisper~\cite{b6} are candidates for fully on-board recognition on the Jetson Orin Nano~\cite{b7}; Section 4.5.8 defines how their speed and accuracy are evaluated on the robot. The implementation and extended design of the audio interface are given in Section 3.12.
+
+The Jetson also offers a GPU and can host an edge accelerator, so AI models could be placed on different processors at run time; this adaptive model orchestration forms the future scope of the project (Section 5.3).
+
+\section{ROS 2 and ESP32 as the Control and Communication Backbone}
+The robot uses a layered architecture: a dashboard or central task manager at the top; the Jetson Orin Nano with Ubuntu and ROS 2 for navigation, perception, task execution and the audio command interface; and the ESP32 as the real-time controller for the drive and fork motors and basic hardware safety.
+
+In the design, the Jetson sends velocity and fork commands to the ESP32 over USB/UART and receives odometry, IMU, limit-switch and fault data; in the proposed system the commands are HTTP requests over Wi-Fi (Section 3.10.3). Compute-heavy, non-deterministic work stays on the Linux computer and timing-critical work on the microcontroller, which keeps the robot safe if the high-level software stalls.
+
+\section{Objectives and Scope of the Project}
+
+\begin{enumerate}
+\item To design and build a medium-sized autonomous forked mobile robot with a 4WD chassis, low-profile fork mechanism and ESP32-based low-level control.
+\item To implement ROS 2 based autonomous navigation (Nav2) with LiDAR mapping, localisation and odometry, and to design sensor fusion with the IMU and wheel encoders and an industrial line-following mode using an IR sensor array.
+\item To implement marker-based load identification and destination verification, with task status reporting on the dashboard and a central task manager design.
+\item To implement automatic fork lifting and lowering, protected by upper and lower limit switches and a motion timeout.
+\item To design an audio command interface through which an operator can start, stop and query pick-and-place tasks by voice, with spoken confirmation.
+\item To define and apply an evaluation of the system at module level and system level in terms of navigation, docking and placement accuracy, task success, response time and, for the audio interface, recognition accuracy and latency.
+\end{enumerate}
+The scope covers a laboratory-scale prototype carrying light loads (small boxes, trolleys) over mapped indoor floors. Heavy payloads, multi-robot traffic management, outdoor operation and certified functional safety are outside the scope.
+
+\section{Problem Statement and Research Gaps}
+\textbf{Problem statement.} To design, build and evaluate a low-cost autonomous forklift robot that picks up, transports and places marked loads on mapped indoor floors, and that an operator can command by voice.
+
+\textbf{Research gaps.} The review of Chapter 2 identifies the following gaps:
+
+\begin{enumerate}
+\item Forklift-type robots in the literature engage full-size pallets detected with LiDAR~\cite{b8,b9} and are usually directed by fleet software; low-cost platforms for light loads on embedded hardware are rarely addressed.
+\item Spoken interaction with robots is studied mainly on research platforms and remains limited in robustness and real-time behaviour~\cite{b4,b5}.
+\item A low-cost forklift robot that combines marker-guided pick-and-place on embedded hardware with an offline audio command interface, in which voice commands are kept separate from the safety functions, is not reported in the reviewed literature.
+\item Run-time placement of AI models across embedded processors~\cite{b10,b11} has not been applied to such a robot; this direction forms the future scope of the project (Section 5.3).
+\end{enumerate}
+\section{Organisation of the Report}
+Chapter 2 reviews the literature and theory, Chapter 3 the design, the proposed system and the load handling, Chapter 4 the results and test procedures, and Chapter 5 the conclusion and future scope. The appendices hold the pin map and summaries of the supplementary code listings; the list of abbreviations follows the table of contents.
+
