@@ -1,35 +1,35 @@
-\chapter{Literature Review}
-\section{Overall Structure of the Chapter}
-Sections 2.2 to 2.6 review forked robots, their perception and navigation, spoken-language interfaces for robots, edge AI inference and the hardware options considered. Sections 2.7 to 2.10 give the theory the design relies on, and Section 2.11 summarises the gap that motivates this project.
+\chapter{Literature Review}\label{ch:ch2}
+\section{Overall Structure of the Chapter}\label{sec:2.1}
+Sections~\ref{sec:2.2} to~\ref{sec:2.6} review forked robots, their perception and navigation, spoken-language interfaces for robots, edge AI inference and the hardware options considered. Sections~\ref{sec:2.7} to~\ref{sec:2.10} give the theory the design relies on, and Section~\ref{sec:2.11} summarises the gap that motivates this project.
 
-\section{Fundamental Studies on AGVs, AMRs and Forked Robots}
+\section{Fundamental Studies on AGVs, AMRs and Forked Robots}\label{sec:2.2}
 Automated guided vehicles (AGVs) have been used for internal transport for decades, and the design and control of AGV systems, from guide-path layout and fleet size to dispatching, routing and battery management, have been surveyed extensively~\cite{b1,b2}. Because AGVs follow wires, magnetic tape or optical lines, they are predictable, but a layout change is expensive. Autonomous mobile robots (AMRs) instead localise on a map with on-board sensors, usually a 2D LiDAR, and plan their own paths; Fragapane et al.~\cite{b3} review how this autonomy moves planning and control decisions from a central controller to the vehicles. Most AMRs use the probabilistic localisation and mapping methods described by Thrun, Burgard and Fox~\cite{b12}, and the dynamic window approach of Fox, Burgard and Thrun~\cite{b13} is a widely used local collision-avoidance method.
 
-Forked robots must also engage the load. Walter et al.~\cite{b8} estimate the structure and pose of unknown pallets from LiDAR scans and use the estimate in a closed-loop controller that inserts the tines of a full-size robotic forklift, and Mohamed et al.~\cite{b9} detect, localise and track pallets from a single on-board 2D laser rangefinder, using a Faster R-CNN detector followed by a Kalman filter. Both target industrial pallets and full-size trucks, where the pallet geometry itself is the reference. This project avoids pallet detection by marking each load with an ArUco marker (Sections 3.10.8 and 3.11), which is cheaper and simpler but requires a marker on every load and places the reference on the load face rather than on the fork pockets. The load is lifted only 20 to 50 mm, which allowed a purchased low-profile mechanism driven by a 12 V geared DC motor; because that motor has no position feedback, the design protects it with end-of-travel limit switches and a firmware timeout (Section 3.8.3), and the proposed system lifts for a calibrated time (Section 3.10.8).
+Forked robots must also engage the load. Walter et al.~\cite{b8} estimate the structure and pose of unknown pallets from LiDAR scans and use the estimate in a closed-loop controller that inserts the tines of a full-size robotic forklift, and Mohamed et al.~\cite{b9} detect, localise and track pallets from a single on-board 2D laser rangefinder, using a Faster R-CNN detector followed by a Kalman filter. Both target industrial pallets and full-size trucks, where the pallet geometry itself is the reference. This project avoids pallet detection by marking each load with an ArUco marker (Sections~\ref{subsec:3.10.8} and~\ref{sec:3.11}), which is cheaper and simpler but requires a marker on every load and places the reference on the load face rather than on the fork pockets. The load is lifted only 20 to 50 mm, which allowed a purchased low-profile mechanism driven by a 12 V geared DC motor; because that motor has no position feedback, the design protects it with end-of-travel limit switches and a firmware timeout (Section~\ref{subsec:3.8.3}), and the proposed system lifts for a calibrated time (Section~\ref{subsec:3.10.8}).
 
-\section{Perception and Navigation for Indoor Material-Transport Robots}
+\section{Perception and Navigation for Indoor Material-Transport Robots}\label{sec:2.3}
 \textbf{ROS 2 and Nav2.} ROS 2 replaces the central master of ROS 1 with DDS-based discovery and communication, which adds quality-of-service settings and security options~\cite{b14,b15}. Nav2 builds on it with AMCL localisation, global planners, local controllers and behaviour trees that sequence recovery actions such as waiting, backing up and replanning~\cite{b16}. SLAM Toolbox~\cite{b17} and Cartographer~\cite{b18} build the 2D LiDAR maps these components use.
 
-\textbf{Odometry and sensor fusion.} Wheel odometry is accurate over short distances but accumulates error from wheel slip and calibration errors~\cite{b19}, which is a larger problem on a skid-steer base that must slip sideways to turn~\cite{b20}. An extended Kalman filter such as robot\_localization~\cite{b21} can combine it with an IMU heading. The proposed system avoids wheel odometry altogether and uses scan-matching odometry from the LiDAR~\cite{b22} (Section 3.10.5), which is not affected by wheel slip.
+\textbf{Odometry and sensor fusion.} Wheel odometry is accurate over short distances but accumulates error from wheel slip and calibration errors~\cite{b19}, which is a larger problem on a skid-steer base that must slip sideways to turn~\cite{b20}. An extended Kalman filter such as robot\_localization~\cite{b21} can combine it with an IMU heading. The proposed system avoids wheel odometry altogether and uses scan-matching odometry from the LiDAR~\cite{b22} (Section~\ref{subsec:3.10.5}), which is not affected by wheel slip.
 
-\textbf{Line following.} Floor markings, magnetic tape and IR reflectance arrays are the guidance methods of line-guided AGVs (Table 2.1). An IR array with a PID steering law needs very little computation, so it was included in the design as a fallback mode for routes where map-based navigation is unnecessary or unavailable.
+\textbf{Line following.} Floor markings, magnetic tape and IR reflectance arrays are the guidance methods of line-guided AGVs (Table~\ref{tab:2.1}). An IR array with a PID steering law needs very little computation, so it was included in the design as a fallback mode for routes where map-based navigation is unnecessary or unavailable.
 
-\textbf{Fiducials and QR codes.} Square fiducial markers such as AprilTags~\cite{b23} and ArUco markers~\cite{b24} encode an ID and give the marker pose from its four corners, so one detection both identifies a load and locates it, whereas QR codes carry more data but are normally used only for identification. Pose estimation from ArUco markers needs a calibrated camera~\cite{b24}, and the range follows from the marker's size in the image: with d = s f / p (Section 3.10.6), an error of one pixel in the side length p changes the range d by about d / p, so the relative error grows as the robot moves away from the marker. General object detection instead uses convolutional detectors such as SSD or YOLO~\cite{b25,b26} on a GPU or accelerator.
+\textbf{Fiducials and QR codes.} Square fiducial markers such as AprilTags~\cite{b23} and ArUco markers~\cite{b24} encode an ID and give the marker pose from its four corners, so one detection both identifies a load and locates it, whereas QR codes carry more data but are normally used only for identification. Pose estimation from ArUco markers needs a calibrated camera~\cite{b24}, and the range follows from the marker's size in the image: with d = s f / p (Section~\ref{subsec:3.10.6}), an error of one pixel in the side length p changes the range d by about d / p, so the relative error grows as the robot moves away from the marker. General object detection instead uses convolutional detectors such as SSD or YOLO~\cite{b25,b26} on a GPU or accelerator.
 
-\section{Spoken-Language Interfaces for Robots}
+\section{Spoken-Language Interfaces for Robots}\label{sec:2.4}
 A spoken command must be turned into an action that refers to the robot's world. Tellex et al.~\cite{b4} survey this problem of grounding language for robots, from mapping natural-language requests to plans and actions to dialogue with a human partner, and note that words such as place names have to be tied to the robot's own map and perception. Marge et al.~\cite{b5} report the recommendations of a workshop on spoken interaction with robots; among them are making speech components robust to real conditions, running them in real time, integrating speech with other modalities and giving them access to the robot's current state. These points apply directly to a forklift in a noisy laboratory, where motors, other people and distance to the microphone all affect recognition.
 
-For recognition itself, Radford et al.~\cite{b6} trained the Whisper models on 680,000 hours of weakly supervised audio and showed that they generalise to standard benchmarks without dataset-specific fine-tuning, which makes offline recognition on the robot possible to evaluate. Two design choices follow: a small, fixed command set whose words map to known stations and markers, which limits the grounding problem; and a strict separation between voice commands and the stop functions (Section 2.10), because a recognition error or delay must never be the only way to stop the robot.
+For recognition itself, Radford et al.~\cite{b6} trained the Whisper models on 680,000 hours of weakly supervised audio and showed that they generalise to standard benchmarks without dataset-specific fine-tuning, which makes offline recognition on the robot possible to evaluate. Two design choices follow: a small, fixed command set whose words map to known stations and markers, which limits the grounding problem; and a strict separation between voice commands and the stop functions (Section~\ref{sec:2.10}), because a recognition error or delay must never be the only way to stop the robot.
 
-\section{Edge AI Inference on Embedded Hardware}
+\section{Edge AI Inference on Embedded Hardware}\label{sec:2.5}
 On the Jetson GPU, TensorRT optimises graphs, fuses layers and supports FP16 and INT8~\cite{b27}, giving high throughput for detectors, but the GPU shares memory with the CPU. The Edge TPU runs only fully 8-bit quantised TensorFlow Lite models compiled by the Edge TPU compiler~\cite{b28}, obtained by quantisation-aware training or post-training quantisation~\cite{b29}, typically with efficient architectures such as MobileNet~\cite{b30,b31}; it has a low power cost per inference but is limited by model size, operators and USB bandwidth. CPU inference is the most portable but competes directly with ROS 2. Compiler studies such as TVM~\cite{b32} show that one model can perform very differently on different back-ends, so profiles must be measured per model-device pair.
 
-\section{Hardware Explored}
-Before finalising the design, alternatives were considered for each subsystem. A 4WD skid-steer chassis with N20 encoder motors was preferred over casters for traction and over 6WD for cost, and two TB6612FNG drivers for their size and standby pin (the robot firmware uses one direction and one PWM signal per motor, Section 3.10.3). A purchased low-profile lift with a 12 V, 10 RPM motor avoided the risk of a custom mechanism, and the RPLIDAR C1 offered a good cost-to-range ratio and ROS 2 support. A USB camera was planned; the robot uses two CSI cameras calibrated as a stereo pair (Section 3.10.7). The BNO086 IMU was chosen for its on-chip fusion, which serves the sensor-fusion extension. Compute is the Jetson Orin Nano with an ESP32, and a 24 V battery with fuse and emergency stop feeds separate DC-DC converters.
+\section{Hardware Explored}\label{sec:2.6}
+Before finalising the design, alternatives were considered for each subsystem. A 4WD skid-steer chassis with N20 encoder motors was preferred over casters for traction and over 6WD for cost, and two TB6612FNG drivers for their size and standby pin (the robot firmware uses one direction and one PWM signal per motor, Section~\ref{subsec:3.10.3}). A purchased low-profile lift with a 12 V, 10 RPM motor avoided the risk of a custom mechanism, and the RPLIDAR C1 offered a good cost-to-range ratio and ROS 2 support. A USB camera was planned; the robot uses two CSI cameras calibrated as a stereo pair (Section~\ref{subsec:3.10.7}). The BNO086 IMU was chosen for its on-chip fusion, which serves the sensor-fusion extension. Compute is the Jetson Orin Nano with an ESP32, and a 24 V battery with fuse and emergency stop feeds separate DC-DC converters.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.227\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.227\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.227\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.290\textwidth-2\tabcolsep\relax}|}
-\caption{Comparison of AGV, AMR and the forked mobile robot of this project}\\
+\caption{Comparison of AGV, AMR and the forked mobile robot of this project\label{tab:2.1}}\\
 \hline
 \textbf{Aspect} & \textbf{Line or tape-guided AGV} & \textbf{General AMR} & \textbf{This project (FMR)} \\ \hline
 \endfirsthead
@@ -45,10 +45,10 @@ On-board AI & Rare & Common (perception) & ArUco detection; voice commands (desi
 Cost & Low to medium & Medium to high & Low (prototype) \\ \hline
 \end{longtable}
 }
-\section{Kinematics and Odometry Theory for the 4WD Skid-Steer Platform}
-This section gives the theory behind encoder odometry, closed-loop wheel speed control and IMU fusion (Section 3.4 and Appendix B). The proposed system drives its wheels with open-loop PWM and takes its odometry from the LiDAR (Section 3.10), and Sections 2.7.2 to 2.7.5 give the basis for the sensor-fusion extension.
+\section{Kinematics and Odometry Theory for the 4WD Skid-Steer Platform}\label{sec:2.7}
+This section gives the theory behind encoder odometry, closed-loop wheel speed control and IMU fusion (Section~\ref{sec:3.4} and Appendix~\ref{app:B}). The proposed system drives its wheels with open-loop PWM and takes its odometry from the LiDAR (Section~\ref{sec:3.10}), and Sections~\ref{subsec:2.7.2} to~\ref{subsec:2.7.5} give the basis for the sensor-fusion extension.
 
-\subsection{Skid-steer kinematic model}
+\subsection{Skid-steer kinematic model}\label{subsec:2.7.1}
 The chassis has four driven wheels, two on each side, and no steering mechanism. Like a tracked vehicle, it turns by driving the left and right wheel pairs at different speeds, so the wheels must slip sideways during a turn. For a platform whose left wheels turn at linear speed v\_L and right wheels at v\_R, the ideal differential-drive relations~\cite{b33} are
 
 \begin{equation}
@@ -65,8 +65,9 @@ In a skid-steer vehicle the instantaneous centre of rotation (ICR) of each side 
 \centering
 \includegraphics[width=8.5cm,height=0.78\textheight,keepaspectratio]{figures/fig03.png}
 \caption{Skid-steer kinematic model with effective track width B\_eff~\cite{b33}}
+\label{fig:2.1}
 \end{figure}
-\subsection{Encoder resolution and wheel odometry}
+\subsection{Encoder resolution and wheel odometry}\label{subsec:2.7.2}
 Each wheel motor has a quadrature encoder with C pulses per motor revolution per channel. With a gear ratio G and decoding of both edges of both channels, a wheel of diameter D advances d\_tick = pi D / (4 C G) per count. In each control period T\_s the left and right displacements s\_L and s\_R give the incremental motion of the robot, and the pose is updated by mid-point integration~\cite{b33}:
 
 \begin{equation}
@@ -83,10 +84,10 @@ y(k+1) = y(k) + \Delta s \sin\left(\theta(k) + \tfrac{\Delta\theta}{2}\right)
 \end{equation}
 Because counts are integers, the speed resolution d\_tick / T\_s is coarse at low speed; filtering the speed estimate or timing the pulse period improves it.
 
-\subsection{Sources of odometry error}
+\subsection{Sources of odometry error}\label{subsec:2.7.3}
 Odometry errors are systematic, such as unequal wheel diameters, an uncertain effective track width and finite encoder resolution, or non-systematic, such as wheel slip, uneven floors and bumps~\cite{b19}. Borenstein and Feng's UMBmark drives a square path in both directions and derives correction factors for the wheel diameter ratio and the track width from the end-point error~\cite{b19}; this project uses a simplified form, a straight run for the distance factor and an in-place rotation for B\_eff.
 
-\subsection{Closed-loop wheel speed control}
+\subsection{Closed-loop wheel speed control}\label{subsec:2.7.4}
 Each wheel is driven by a PID controller, whose continuous-time form is
 
 \begin{equation}
@@ -99,7 +100,7 @@ u(k) = u(k-1) + K_p[e(k) - e(k-1)] + K_i T_s e(k) + \frac{K_d}{T_s}[e(k) - 2e(k-
 \end{equation}
 In practice a feed-forward term from an open-loop PWM-to-speed test, clamping of the integrator at the PWM limits, a small or filtered derivative term and a minimum start duty for the dead zone are added, and the gains are tuned from a measured step response, for example with the Ziegler-Nichols or Cohen-Coon rules followed by manual refinement~\cite{b34}.
 
-\subsection{Sensor fusion of encoders and IMU}
+\subsection{Sensor fusion of encoders and IMU}\label{subsec:2.7.5}
 The planned localisation fuses wheel odometry and the IMU with an extended Kalman filter (EKF), the extension of the Kalman filter~\cite{b35} to nonlinear models, as implemented by the robot\_localization package~\cite{b21}. For a planar robot the relevant part of the state is x = [x, y, theta, v, w]\textasciicircum{}T; robot\_localization itself estimates the full 3D pose and its rates~\cite{b21}. In the prediction step, the state is propagated using a motion model; in the correction step, each measurement z with covariance R corrects the state through the standard equations~\cite{b12}
 
 \begin{equation}
@@ -114,24 +115,24 @@ K = P(k|k-1) H^{T} \left[H P(k|k-1) H^{T} + R\right]^{-1}
 \begin{equation}
 P(k|k) = (I - K H) P(k|k-1)
 \end{equation}
-where F and H are the Jacobians of the motion and measurement models and Q is the process noise covariance. In the planned configuration wheel odometry supplies the forward and yaw velocity and the IMU the yaw and yaw rate, with covariances from the measured sensor variances; in the proposed system odometry comes from rf2o laser odometry alone (Section 3.10.5).
+where F and H are the Jacobians of the motion and measurement models and Q is the process noise covariance. In the planned configuration wheel odometry supplies the forward and yaw velocity and the IMU the yaw and yaw rate, with covariances from the measured sensor variances; in the proposed system odometry comes from rf2o laser odometry alone (Section~\ref{subsec:3.10.5}).
 
-\section{Localisation, Mapping and Path Planning Theory}
-\subsection{Occupancy grid maps}
+\section{Localisation, Mapping and Path Planning Theory}\label{sec:2.8}
+\subsection{Occupancy grid maps}\label{subsec:2.8.1}
 An occupancy grid divides the floor plan into cells of fixed size (for example 5 cm) and stores for each cell the probability that it is occupied~\cite{b36}. Using the log-odds representation, the update of a cell m\_i after a measurement z\_t from a pose x\_t is simply an addition~\cite{b12},
 
 \begin{equation}
 l(m_i \mid z_{1:t}) = l(m_i \mid z_{1:t-1}) + l(m_i \mid z_t, x_t) - l_0
 \end{equation}
-where l = log(p / (1 - p)). The inverse sensor model assigns a high value to the cell at the measured range and low values to the cells traversed by the beam. The RPLIDAR C1 on this robot reported a 5 kHz sample rate and 10 Hz scans in the bring-up log (Section 4.6.1), and the resulting map is a static prior used for both localisation and global planning.
+where l = log(p / (1 - p)). The inverse sensor model assigns a high value to the cell at the measured range and low values to the cells traversed by the beam. The RPLIDAR C1 on this robot reported a 5 kHz sample rate and 10 Hz scans in the bring-up log (Section~\ref{subsec:4.6.1}), and the resulting map is a static prior used for both localisation and global planning.
 
-\subsection{Simultaneous localisation and mapping}
+\subsection{Simultaneous localisation and mapping}\label{subsec:2.8.2}
 During mapping, graph-based SLAM, as used by SLAM Toolbox and Cartographer, matches successive scans, builds a graph of relative pose constraints, detects loop closures and optimises the graph into a consistent map~\cite{b17,b18}. The map is built once for the test area and reused for navigation.
 
-\subsection{Monte Carlo localisation (AMCL)}
+\subsection{Monte Carlo localisation (AMCL)}\label{subsec:2.8.3}
 With a known map the robot localises with adaptive Monte Carlo localisation: N weighted particles are moved with the noisy odometry model, weighted by the agreement of the LiDAR scan with the map (likelihood field model~\cite{b12}) and resampled~\cite{b37}, and KLD-sampling adapts N to the uncertainty~\cite{b38}. In Nav2~\cite{b16} the output is the map -> odom transform, which completes the chain map -> odom -> base\_link.
 
-\subsection{Costmaps and planners}
+\subsection{Costmaps and planners}\label{subsec:2.8.4}
 Navigation uses two costmaps built from the map and the live LiDAR scan. The global costmap covers the full map, the local costmap is a rolling window around the robot. Obstacles are inflated by the robot radius plus a safety margin so that the planner can treat the robot as a point. In the Nav2 inflation layer, cells within the robot's inscribed radius receive a lethal cost, and outside it the cost decays exponentially with distance from the obstacle at a rate set by the parameter cost\_scaling\_factor~\cite{b39}. In the layer's implementation the decay has the form
 
 \begin{equation}
@@ -141,13 +142,13 @@ where c\_ins is the cost assigned inside the inscribed radius and k is cost\_sca
 
 The global planner finds a collision-free route; A* expands nodes in the order of f(n) = g(n) + h(n) with an admissible heuristic h and finds the least-cost path on the grid~\cite{b40}. Nav2 offers NavFn (Dijkstra or A*) and Smac planners that also respect kinematic constraints.
 
-The local controller follows the path while avoiding new obstacles. The dynamic window approach samples reachable velocity pairs (v, w), simulates each briefly and picks the best for path alignment, progress and clearance~\cite{b13}; MPPI control~\cite{b41} samples many trajectories and weights them by cost, and is provided by Nav2~\cite{b42} and used on the robot (Section 3.10.5). The planning footprint must include the forks.
+The local controller follows the path while avoiding new obstacles. The dynamic window approach samples reachable velocity pairs (v, w), simulates each briefly and picks the best for path alignment, progress and clearance~\cite{b13}; MPPI control~\cite{b41} samples many trajectories and weights them by cost, and is provided by Nav2~\cite{b42} and used on the robot (Section~\ref{subsec:3.10.5}). The planning footprint must include the forks.
 
-\subsection{Behaviour trees, recovery and docking}
-Nav2 combines planning, control and recovery in behaviour trees~\cite{b16}; when the robot is blocked the tree can clear the costmaps, spin, back up, wait or replan. The final approach to a load is not a normal goal but a short docking manoeuvre: Nav2 brings the robot to a pre-approach pose, a dedicated controller removes the error measured from the marker, and the robot drives in at low speed. The team's dashboard does this by turning towards the marker and driving straight (Section 3.10.8), which removes the bearing error but not the angle of the load face; the reference design of Section 3.11.4 also corrects the face angle.
+\subsection{Behaviour trees, recovery and docking}\label{subsec:2.8.5}
+Nav2 combines planning, control and recovery in behaviour trees~\cite{b16}; when the robot is blocked the tree can clear the costmaps, spin, back up, wait or replan. The final approach to a load is not a normal goal but a short docking manoeuvre: Nav2 brings the robot to a pre-approach pose, a dedicated controller removes the error measured from the marker, and the robot drives in at low speed. The team's dashboard does this by turning towards the marker and driving straight (Section~\ref{subsec:3.10.8}), which removes the bearing error but not the angle of the load face; the reference design of Section~\ref{subsec:3.11.4} also corrects the face angle.
 
-\section{Neural Network Inference, Quantisation and Execution Platforms}
-\subsection{Object detection models and metrics}
+\section{Neural Network Inference, Quantisation and Execution Platforms}\label{sec:2.9}
+\subsection{Object detection models and metrics}\label{subsec:2.9.1}
 One-stage detectors such as SSD and YOLO predict bounding boxes and class probabilities in a single forward pass through a convolutional network, which makes them fast enough for real-time detection~\cite{b25,b26}. Accuracy is measured by the intersection over union (IoU) of predicted and ground-truth boxes,
 
 \begin{equation}
@@ -155,9 +156,9 @@ One-stage detectors such as SSD and YOLO predict bounding boxes and class probab
 \end{equation}
 and a detection is correct when IoU is above a threshold, 0.5 in the PASCAL VOC protocol~\cite{b43}. Precision, recall and the mean average precision (mAP) over classes summarise the quality. Speed is described by the latency per frame and the throughput in frames per second; the compute cost is described in multiply-accumulate operations (MACs) and parameter count~\cite{b30}.
 
-Since the models differ in size and operators, the same task may have a heavy model for the GPU, a mobile-optimised model for the Edge TPU and a very small model for the CPU. Any run-time placement of models, such as the orchestrator proposed as future scope (Section 5.3), therefore needs measured accuracy and latency for each model on each device.
+Since the models differ in size and operators, the same task may have a heavy model for the GPU, a mobile-optimised model for the Edge TPU and a very small model for the CPU. Any run-time placement of models, such as the orchestrator proposed as future scope (Section~\ref{sec:5.3}), therefore needs measured accuracy and latency for each model on each device.
 
-\subsection{Quantisation}
+\subsection{Quantisation}\label{subsec:2.9.2}
 Edge accelerators operate on 8-bit integers to save memory and energy. In affine quantisation, a real value r is represented by an integer q with scale S and zero point Z,
 
 \begin{equation}
@@ -165,20 +166,20 @@ r = S(q - Z), \qquad q = \mathrm{clamp}\left(\mathrm{round}(r/S) + Z,\ q_{\min},
 \end{equation}
 and the convolution is computed with integer arithmetic and a final re-scaling~\cite{b29}. Post-training quantisation estimates activation ranges from a calibration set and is quick, with a small accuracy loss~\cite{b44}; quantisation-aware training simulates the rounding during training and recovers more accuracy~\cite{b29,b44}. A model compiled for the Edge TPU runs on the accelerator only up to the first unsupported operation, after which the rest runs on the host CPU~\cite{b28}, so the compiler's operation log must be checked for every model.
 
-\subsection{Jetson GPU execution}
+\subsection{Jetson GPU execution}\label{subsec:2.9.3}
 The Jetson Orin Nano combines an Ampere-architecture GPU and a six-core Arm Cortex-A78AE CPU that share one LPDDR5 memory~\cite{b7}, with software support through CUDA, cuDNN and TensorRT~\cite{b27}. TensorRT takes a trained network (usually exported in ONNX), fuses layers, selects efficient kernels, and builds an engine in FP16 or INT8 precision. Building an engine is slow, so engines are built offline and loaded at run time.
 
 Four properties matter for running models on the Jetson, including speech recognition: shared memory and bandwidth make the CPU and GPU loads interdependent; the power mode set with nvpmodel~\cite{b45} limits the clocks and active cores and must be fixed for experiments; sustained load can cause thermal throttling; and the first inferences after loading are slower, so a model is warmed up before measurement and before a migration.
 
-\subsection{Coral Edge TPU execution}
+\subsection{Coral Edge TPU execution}\label{subsec:2.9.4}
 The Coral USB Accelerator connects through USB 3.0~\cite{b46}. Input and output tensors cross USB, so for small models the transfer is expected to be a large part of the latency, and the design keeps the camera off the TPU's hub. Parameters are cached in about 8 MB of on-chip memory, and parameters that do not fit are fetched from external memory, which is slower~\cite{b47}. The TPU frees the CPU and GPU but can disappear in service (USB disconnection or a hub power dip), which the orchestrator must handle.
 
-\subsection{CPU execution}
+\subsection{CPU execution}\label{subsec:2.9.5}
 TensorFlow Lite with XNNPACK or ONNX Runtime runs models on the ARM cores. This suits very small models and busy periods, but competes with ROS 2 and Nav2, so CPU inference is limited by thread count and priority.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.241\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.190\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.241\textwidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.299\textwidth-2\tabcolsep\relax}|}
-\caption{Qualitative comparison of the three execution targets (expected behaviour from vendor documentation~\cite{b27,b28})}\\
+\caption{Qualitative comparison of the three execution targets (expected behaviour from vendor documentation~\cite{b27,b28})\label{tab:2.2}}\\
 \hline
 \textbf{Property} & \textbf{CPU (ARM cores)} & \textbf{Jetson GPU} & \textbf{Coral Edge TPU} \\ \hline
 \endfirsthead
@@ -193,18 +194,18 @@ Interference with navigation & Direct (shares cores) & Indirect (shares memory) 
 Failure modes & Overload & Overload, thermal throttling & USB disconnect, unsupported operator \\ \hline
 \end{longtable}
 }
-\section{Safety Considerations for Autonomous Mobile Robots}
+\section{Safety Considerations for Autonomous Mobile Robots}\label{sec:2.10}
 Industrial mobile robots operate near people. The relevant standards are ISO 3691-4 for driverless industrial trucks~\cite{b48} and ANSI/A3 R15.08-1 for industrial mobile robots~\cite{b49}. The reliability of a safety function is expressed as performance levels PL a to e in ISO 13849-1~\cite{b50} and as SIL 1 to 4 in IEC 61508~\cite{b51}, and IEC 60204-1~\cite{b52} defines stop category 0 (immediate removal of power), 1 (controlled stop, then removal of power) and 2 (controlled stop with power retained).
 
-A prototype cannot be certified, but the design follows the same principles: an emergency stop that removes the battery supply independently of software (category 0); low speed and a geared low-speed lift; limit switches at both fork ends backed by a firmware timeout; a watchdog that stops the robot when commands stop arriving; a safe state that disables the drivers on any fault; and LiDAR slow-down and stop zones sized from the stopping distance. Section 4.5 gives the test procedure for each function. The robot firmware implements the communication watchdog (Section 3.10.3), and the limit switches and the fork timeout are provided by the firmware extension of Section 3.11.
+A prototype cannot be certified, but the design follows the same principles: an emergency stop that removes the battery supply independently of software (category 0); low speed and a geared low-speed lift; limit switches at both fork ends backed by a firmware timeout; a watchdog that stops the robot when commands stop arriving; a safe state that disables the drivers on any fault; and LiDAR slow-down and stop zones sized from the stopping distance. Section~\ref{sec:4.5} gives the test procedure for each function. The robot firmware implements the communication watchdog (Section~\ref{subsec:3.10.3}), and the limit switches and the fork timeout are provided by the firmware extension of Section~\ref{sec:3.11}.
 
 The stopping distance of the robot at speed v with deceleration a\_max and reaction time t\_r is approximately
 
 \begin{equation}
 d_{\mathrm{stop}} = v\, t_r + \frac{v^2}{2 a_{\max}}
 \end{equation}
-and the stop zone of the LiDAR must be larger than d\_stop plus the uncertainty of the sensor and the robot size margin. This relation is used in Chapter 3 to choose the size of the protective zones.
+and the stop zone of the LiDAR must be larger than d\_stop plus the uncertainty of the sensor and the robot size margin. This relation is used in Chapter~\ref{ch:ch3} to choose the size of the protective zones.
 
-\section{Summary}
-The reviewed literature provides mature building blocks: ROS 2 and Nav2~\cite{b15,b16}, LiDAR SLAM and Monte Carlo localisation~\cite{b17,b18,b37}, fiducial markers~\cite{b24} and pre-trained speech recognition~\cite{b6}. Forklift-type robots have been studied for full-size pallets~\cite{b8,b9} and spoken interaction with robots has been surveyed~\cite{b4,b5}, but a low-cost forklift robot with marker-guided pick-and-place on embedded hardware and a voice interface kept separate from the safety functions is not reported. Model placement across processors is left to Section 5.3.
+\section{Summary}\label{sec:2.11}
+The reviewed literature provides mature building blocks: ROS 2 and Nav2~\cite{b15,b16}, LiDAR SLAM and Monte Carlo localisation~\cite{b17,b18,b37}, fiducial markers~\cite{b24} and pre-trained speech recognition~\cite{b6}. Forklift-type robots have been studied for full-size pallets~\cite{b8,b9} and spoken interaction with robots has been surveyed~\cite{b4,b5}, but a low-cost forklift robot with marker-guided pick-and-place on embedded hardware and a voice interface kept separate from the safety functions is not reported. Model placement across processors is left to Section~\ref{sec:5.3}.
 
